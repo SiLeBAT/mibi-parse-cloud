@@ -137,6 +137,9 @@ export interface OrderAttributes extends Parse.Attributes {
     nrls?: string[];
     sampleCount?: number;
     results?: string;
+    // When BfR results last arrived for a sample of this order. Drives the
+    // "Neueste Analyse-Ergebnisse" column and the default order list sorting.
+    lastResultsReceived?: Date;
     meta?: string;
     // Set when the order reached the NRLs but the sender's own copy could not
     // be mailed. Support cannot be told about this by mail - mail is what

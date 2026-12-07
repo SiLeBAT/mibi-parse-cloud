@@ -45,7 +45,8 @@ export class CreateOrderListUseCase
             pathogens: order.get('pathogens') ?? [],
             sampleIds: order.get('sampleIds') ?? [],
             sampleIdsAVV: order.get('sampleIdsAVV') ?? [],
-            results: order.get('results') ?? ''
+            results: order.get('results') ?? '',
+            lastResultsReceived: order.get('lastResultsReceived') ?? null
         };
     }
 
