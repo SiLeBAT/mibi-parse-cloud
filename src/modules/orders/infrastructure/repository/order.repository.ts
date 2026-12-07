@@ -100,15 +100,21 @@ export class OrderRepository extends AbstractRepository<OrderObject> {
 
     // Keeps the order list's progress column in step with the results that have
     // arrived. The value is the "<samples with results>/<samples>" string first
-    // written as "0/N" when the order was saved.
+    // written as "0/N" when the order was saved. `receivedAt` stamps when results
+    // last arrived ("Neueste Analyse-Ergebnisse"); it is left untouched when
+    // omitted, so a recount without new results keeps the previous date.
     async updateResultsCounter(
         orderId: EntityId,
-        results: string
+        results: string,
+        receivedAt?: Date
     ): Promise<void> {
         const OrderClass = Parse.Object.extend(ObjectKeys.Order);
         const orderObject: OrderObject = new OrderClass();
         orderObject.id = orderId.value;
         orderObject.set('results', results);
+        if (receivedAt) {
+            orderObject.set('lastResultsReceived', receivedAt);
+        }
 
         await orderObject.save(null, { useMasterKey: true });
     }

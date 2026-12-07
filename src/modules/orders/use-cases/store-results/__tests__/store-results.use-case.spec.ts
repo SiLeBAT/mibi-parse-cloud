@@ -214,6 +214,41 @@ describe('StoreResultsUseCase', () => {
                 'orderB'
             ]);
         });
+
+        it('stamps when the results arrived, one date for the whole import', async () => {
+            const before = Date.now();
+            const { useCase, orderRepo } = makeUseCase({
+                samples: [
+                    fakeSample('s1', 'orderA'),
+                    fakeSample('s2', 'orderB')
+                ]
+            });
+
+            await useCase.execute({
+                results: [{ s1: { A: 'x' } }, { s2: { A: 'y' } }]
+            });
+
+            const stampA: Date =
+                orderRepo.updateResultsCounter.mock.calls[0][2];
+            const stampB: Date =
+                orderRepo.updateResultsCounter.mock.calls[1][2];
+            expect(stampA).toBeInstanceOf(Date);
+            expect(stampA.getTime()).toBeGreaterThanOrEqual(before);
+            expect(stampA.getTime()).toBeLessThanOrEqual(Date.now());
+            expect(stampB).toBe(stampA);
+        });
+
+        it('leaves the date untouched while no sample of the order has results', async () => {
+            const { useCase, orderRepo } = makeUseCase({
+                coveredSampleCount: 0
+            });
+
+            await useCase.execute({ results: [{ s1: { A: 'x' } }] });
+
+            expect(
+                orderRepo.updateResultsCounter.mock.calls[0][2]
+            ).toBeUndefined();
+        });
     });
 
     describe('payload validation', () => {

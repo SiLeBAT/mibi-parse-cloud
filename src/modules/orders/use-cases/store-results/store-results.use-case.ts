@@ -142,6 +142,9 @@ export class StoreResultsUseCase
             )
         ];
 
+        // One timestamp for the whole import, so all orders it touched show the
+        // same "Neueste Analyse-Ergebnisse" date.
+        const receivedAt = new Date();
         const counters: StoredResultsOrderDTO[] = [];
         for (const orderId of orderIds) {
             const id = EntityId.create({ value: orderId });
@@ -151,7 +154,11 @@ export class StoreResultsUseCase
             );
 
             const results = `${covered}/${orderSamples.length}`;
-            await this.orderRepo.updateResultsCounter(id, results);
+            await this.orderRepo.updateResultsCounter(
+                id,
+                results,
+                covered > 0 ? receivedAt : undefined
+            );
             counters.push({ orderId, results });
         }
 
