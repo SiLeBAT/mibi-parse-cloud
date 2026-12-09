@@ -95,6 +95,14 @@ export class PDFCreatorService {
         };
     }
 
+    async mergePDFs(buffers: Buffer[], title: string): Promise<FileBuffer> {
+        return {
+            buffer: await this.pdfService.mergePDFs(buffers, title),
+            mimeType: this.MIME_TYPE,
+            extension: this.FILE_EXTENSION
+        };
+    }
+
     private loadLogo() {
         this.logo = fs.readFileSync(this.config.svgLogoPath, 'utf8').toString();
     }

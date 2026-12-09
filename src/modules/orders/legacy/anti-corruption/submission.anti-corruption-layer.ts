@@ -43,9 +43,16 @@ export type SubmissionResult = {
     customerCopySent: boolean;
 };
 
+export type SampleSheetPDF = {
+    buffer: Buffer;
+    fileName: string;
+    mime: string;
+};
+
 export class SubmissionAntiCorruptionLayer {
     private logger = getLogger();
     private readonly DEFAULT_FILE_NAME = 'Einsendebogen';
+    private readonly SAMPLE_SHEET_FILE_NAME = 'Probenbegleitschein';
     private readonly IMPORTED_FILE_EXTENSION = '.xlsx';
     constructor(
         private notificationService: NotificationService,
@@ -110,6 +117,42 @@ export class SubmissionAntiCorruptionLayer {
         );
 
         return { customerCopySent };
+    }
+
+    // MPC-926: the Probenbegleitschein offered for download in the order list.
+    // Built exactly like the sender's e-mail copy - one sheet per NRL - but
+    // joined into a single PDF so one click yields one file. Each NRL's sheet
+    // keeps its own pages, so it can still be printed on its own. A one-NRL
+    // order goes through the same step, which gives it its title.
+    async createSampleSheetPDF(
+        order: Order<SampleEntry<AnnotatedSampleDataEntry>[]>
+    ): Promise<SampleSheetPDF> {
+        const sampleSet = this.createLegacySampleSet(order);
+        const payloads = await this.createPayloads(
+            this.splitSampleSet(sampleSet),
+            sampleSheet => this.pdfCreatorService.createPDF(sampleSheet)
+        );
+
+        // Named like the order in the portal's "Dateiname" column, so the user
+        // recognises it: Einsendung.xlsx -> Einsendung.pdf. Also used as the
+        // PDF's title, which the browser shows in the tab.
+        const fileName = this.toSampleSheetFileName(sampleSet.meta.fileName);
+        const merged = await this.pdfCreatorService.mergePDFs(
+            payloads.map(payload => payload.buffer),
+            fileName
+        );
+        return {
+            buffer: merged.buffer,
+            fileName,
+            mime: merged.mimeType
+        };
+    }
+
+    private toSampleSheetFileName(orderFileName: string | undefined): string {
+        const baseName = (orderFileName ?? '')
+            .trim()
+            .replace(/\.(xlsx|xlsm|xls|json)$/i, '');
+        return (baseName || this.SAMPLE_SHEET_FILE_NAME) + '.pdf';
     }
 
     private createLegacySampleSet(
