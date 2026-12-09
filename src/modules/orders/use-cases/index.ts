@@ -1,6 +1,7 @@
 import './check-avv-catalog-collection-completeness';
 import './check-template-files';
 import './create-order-list';
+import './create-sample-sheet-pdf';
 import './create-submission-file';
 import './delete-orders-by-user';
 import './flag-customer-copy-failure';

@@ -1,5 +1,6 @@
 import { WritableBufferStream } from '../model/writable-buffer-stream';
 
+import { PDFDocument } from 'pdf-lib';
 import PdfPrinter from 'pdfmake';
 
 export class PDFService {
@@ -39,6 +40,29 @@ export class PDFService {
         });
 
         return this.printPDFToBuffer(pdfDoc);
+    }
+
+    // Appends the pages of the given PDFs into one document, in the order
+    // given. pdfmake cannot do this itself: each sample sheet keeps its own
+    // header, footer and "page x of y" numbering, so the sheets are rendered
+    // separately and only joined afterwards.
+    //
+    // The title is shown by browsers in the tab of an opened PDF, in place of
+    // the meaningless address the PDF is loaded from.
+    async mergePDFs(buffers: Buffer[], title: string): Promise<Buffer> {
+        const merged = await PDFDocument.create();
+        merged.setTitle(title, { showInWindowTitleBar: true });
+        merged.setAuthor('BfR');
+        merged.setCreator('MiBi-Portal');
+        for (const buffer of buffers) {
+            const source = await PDFDocument.load(buffer);
+            const pages = await merged.copyPages(
+                source,
+                source.getPageIndices()
+            );
+            pages.forEach(page => merged.addPage(page));
+        }
+        return Buffer.from(await merged.save());
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

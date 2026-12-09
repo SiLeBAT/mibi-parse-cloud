@@ -32,6 +32,7 @@
     "node-cache": "^5.1.2",
     "nodemailer": "8.0.7",
     "parse": "^8.6.0",
+    "pdf-lib": "^1.17.1",
     "pdfmake": "^0.2.9",
     "shallow-equal-object": "^1.1.1",
     "validate.js": "0.13.1",
