@@ -31,9 +31,14 @@ import {
     NrlSampleData,
     OrderNotificationMetaData,
     Payload,
+    SampleCountSummary,
     SampleSet,
     SampleSheet
 } from './../model/legacy.model';
+import {
+    createSampleCountSummary,
+    fromStateShortToName
+} from './sample-count.mapper';
 import { fromUrgencyStringToEnum } from './urgency.mapper';
 
 export type SubmissionResult = {
@@ -82,6 +87,15 @@ export class SubmissionAntiCorruptionLayer {
             sampleSheet =>
                 this.jsonMarshalService.createExcel(sampleSheet, true)
         );
+
+        // MPC-918: the NRL mail states how many samples it carries. Counted on
+        // the untouched split sets - the NRL copies have duplicate texts such
+        // as program_reason_text blanked, which ZoMo detection relies on.
+        nrlPayloads.forEach((payload, index) => {
+            payload.sampleSummary = createSampleCountSummary(
+                splitSampleSets[index].samples
+            );
+        });
 
         let userPayloads: Payload[];
         switch (applicantMetaData.receiveAs) {
@@ -345,7 +359,8 @@ export class SubmissionAntiCorruptionLayer {
                     const newOrderNotification =
                         await this.createNewOrderNotification(
                             this.createNotificationAttachment(payload),
-                            orderNotificationMetaData
+                            orderNotificationMetaData,
+                            payload.sampleSummary
                         );
 
                     await this.notificationService.sendNotification(
@@ -456,7 +471,8 @@ export class SubmissionAntiCorruptionLayer {
 
     private async createNewOrderNotification(
         dataset: Attachment,
-        orderNotificationMetaData: OrderNotificationMetaData
+        orderNotificationMetaData: OrderNotificationMetaData,
+        sampleSummary?: SampleCountSummary
     ): Promise<
         Notification<NewDatasetNotificationPayload, EmailNotificationMeta>
     > {
@@ -473,6 +489,10 @@ export class SubmissionAntiCorruptionLayer {
                 lastName: orderNotificationMetaData.user.lastName,
                 email: orderNotificationMetaData.user.email,
                 institution: orderNotificationMetaData.user.institution,
+                stateName: fromStateShortToName(
+                    orderNotificationMetaData.user.institution.stateShort
+                ),
+                sampleSummary,
                 comment: orderNotificationMetaData.comment
             },
             meta: this.notificationService.createEmailNotificationMetaData(

@@ -447,6 +447,34 @@
                                                 Bitte bearbeiten Sie den Auftrag
                                                 im Anhang.
                                             </p>
+                                            {{#if sampleSummary}}
+                                            <p>
+                                                Anzahl der eingesandten Proben:
+                                                <b>{{ sampleSummary.total }}</b>
+                                                <br />
+                                                Einsender:
+                                                {{ institution.name }},
+                                                Bundesland: {{ stateName }}
+                                            </p>
+                                            {{#if sampleSummary.zomoTotal}}
+                                            <p>
+                                                Davon im Rahmen des
+                                                Zoonosen-Monitorings (ZoMo):
+                                                <b>{{ sampleSummary.zomoTotal }}</b>
+                                            </p>
+                                            <ul>
+                                                {{#each sampleSummary.zomoPrograms}}
+                                                <li>{{ this.program }}: <b>{{ this.count }}</b></li>
+                                                {{/each}}
+                                            </ul>
+                                            {{#if sampleSummary.otherTotal}}
+                                            <p>
+                                                Sonstige Proben (nicht ZoMo):
+                                                <b>{{ sampleSummary.otherTotal }}</b>
+                                            </p>
+                                            {{/if}}
+                                            {{/if}}
+                                            {{/if}}
                                             {{#if comment}}
                                             <br />
                                             <p>
