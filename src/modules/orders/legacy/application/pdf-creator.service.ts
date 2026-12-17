@@ -95,9 +95,9 @@ export class PDFCreatorService {
         };
     }
 
-    async mergePDFs(buffers: Buffer[], title: string): Promise<FileBuffer> {
+    async mergePDFs(buffers: Buffer[]): Promise<FileBuffer> {
         return {
-            buffer: await this.pdfService.mergePDFs(buffers, title),
+            buffer: await this.pdfService.mergePDFs(buffers),
             mimeType: this.MIME_TYPE,
             extension: this.FILE_EXTENSION
         };

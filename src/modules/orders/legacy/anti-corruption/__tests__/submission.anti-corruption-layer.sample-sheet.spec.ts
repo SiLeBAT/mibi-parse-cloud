@@ -128,10 +128,9 @@ describe('SubmissionAntiCorruptionLayer.createSampleSheetPDF', () => {
         expect(pdf.fileName).toBe('Einsendung.pdf');
         expect(pdf.mime).toBe('application/pdf');
         expect(pdf.buffer.toString()).toBe('P1,P2');
-        expect(pdfCreatorService.mergePDFs).toHaveBeenCalledWith(
-            [expect.any(Buffer)],
-            'Einsendung.pdf'
-        );
+        expect(pdfCreatorService.mergePDFs).toHaveBeenCalledWith([
+            expect.any(Buffer)
+        ]);
     });
 
     it('joins one sheet per NRL into a single PDF', async () => {
