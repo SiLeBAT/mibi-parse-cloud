@@ -137,7 +137,7 @@ export class SubmissionAntiCorruptionLayer {
     // Built exactly like the sender's e-mail copy - one sheet per NRL - but
     // joined into a single PDF so one click yields one file. Each NRL's sheet
     // keeps its own pages, so it can still be printed on its own. A one-NRL
-    // order goes through the same step, which gives it its title.
+    // order goes through the same step.
     async createSampleSheetPDF(
         order: Order<SampleEntry<AnnotatedSampleDataEntry>[]>
     ): Promise<SampleSheetPDF> {
@@ -148,12 +148,10 @@ export class SubmissionAntiCorruptionLayer {
         );
 
         // Named like the order in the portal's "Dateiname" column, so the user
-        // recognises it: Einsendung.xlsx -> Einsendung.pdf. Also used as the
-        // PDF's title, which the browser shows in the tab.
+        // recognises it: Einsendung.xlsx -> Einsendung.pdf.
         const fileName = this.toSampleSheetFileName(sampleSet.meta.fileName);
         const merged = await this.pdfCreatorService.mergePDFs(
-            payloads.map(payload => payload.buffer),
-            fileName
+            payloads.map(payload => payload.buffer)
         );
         return {
             buffer: merged.buffer,

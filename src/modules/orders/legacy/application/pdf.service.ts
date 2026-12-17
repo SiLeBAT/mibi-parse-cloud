@@ -47,11 +47,11 @@ export class PDFService {
     // header, footer and "page x of y" numbering, so the sheets are rendered
     // separately and only joined afterwards.
     //
-    // The title is shown by browsers in the tab of an opened PDF, in place of
-    // the meaningless address the PDF is loaded from.
-    async mergePDFs(buffers: Buffer[], title: string): Promise<Buffer> {
+    // The PDF carries no title on purpose: the portal opens it under an address
+    // ending in its file name, which browsers show in the tab. A title as well
+    // made some viewers show the name twice ("Einsendung.pdf - Einsendung.pdf").
+    async mergePDFs(buffers: Buffer[]): Promise<Buffer> {
         const merged = await PDFDocument.create();
-        merged.setTitle(title, { showInWindowTitleBar: true });
         merged.setAuthor('BfR');
         merged.setCreator('MiBi-Portal');
         for (const buffer of buffers) {

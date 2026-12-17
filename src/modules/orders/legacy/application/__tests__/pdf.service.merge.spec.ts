@@ -14,13 +14,15 @@ describe('PDFService.mergePDFs', () => {
         }))
     });
 
-    it('gives the PDF the title shown in the browser tab', async () => {
+    // The browser tab shows the file name from the address; a title as well
+    // made some viewers show the name twice (#926).
+    it('gives the PDF no title, so the tab shows the file name only once', async () => {
         const single = await service.createPDF(doc(2), {});
 
-        const merged = await service.mergePDFs([single], 'Einsendung.pdf');
+        const merged = await service.mergePDFs([single]);
 
         const loaded = await PDFDocument.load(merged);
-        expect(loaded.getTitle()).toBe('Einsendung.pdf');
+        expect(loaded.getTitle()).toBeUndefined();
         expect(loaded.getPageCount()).toBe(2);
     });
 
@@ -28,7 +30,7 @@ describe('PDFService.mergePDFs', () => {
         const first = await service.createPDF(doc(2), {});
         const second = await service.createPDF(doc(3), {});
 
-        const merged = await service.mergePDFs([first, second], 'x.pdf');
+        const merged = await service.mergePDFs([first, second]);
 
         expect(await pageCount(merged)).toBe(5);
     });
