@@ -1363,6 +1363,7 @@ export {
     matchesProgramZoMo,
     presenceZoMo,
     presenceNotZoMo,
+    isZoMo,
     requiredIfOther,
     notEmptyIfOtherExists,
     hasCorrectSequenceStatusValues

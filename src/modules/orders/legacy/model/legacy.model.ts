@@ -835,12 +835,26 @@ export interface EmailNotification<T, V extends EmailNotificationMeta>
     extends Notification<T, V> {
     meta: V;
 }
+// MPC-918: how many samples (one pathogen each) an NRL receives with an order,
+// split into ZoMo programmes, so the NRL can see at a glance what was sent.
+export interface ZoMoProgramCount {
+    program: string;
+    count: number;
+}
+export interface SampleCountSummary {
+    total: number;
+    zomoTotal: number;
+    zomoPrograms: ZoMoProgramCount[];
+    otherTotal: number;
+}
 export interface NewDatasetNotificationPayload
     extends BaseDatasetNotificationPayload {
     firstName: string;
     lastName: string;
     email: string;
     institution: Institute;
+    stateName: string;
+    sampleSummary?: SampleCountSummary;
 }
 export interface OrderNotificationMetaData extends ApplicantMetaData {
     recipient: RecipientInfo;
@@ -897,6 +911,7 @@ export interface Payload {
     fileName: string;
     mime: string;
     nrl: NRL_ID_VALUE;
+    sampleSummary?: SampleCountSummary;
 }
 
 export interface ExcelFileInfo {
